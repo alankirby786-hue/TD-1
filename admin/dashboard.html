@@ -23,10 +23,20 @@
     .btn:disabled{opacity:.6;cursor:not-allowed}
     .panel{background:#fff;border:1px solid #e5e9f0;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.04)}
     .table-wrap{overflow:auto}
-    table{width:100%;border-collapse:collapse;min-width:1000px}
-    th,td{padding:10px 12px;border-bottom:1px solid #eef2f6;text-align:left;font-size:.88rem;vertical-align:top}
-    th{background:#f8fafc;color:#34465a;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}
-    tr:hover td{background:#fafcff}
+    .list-head{padding:12px 16px;background:#f8fafc;border-bottom:1px solid #eef2f6;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .list-head h2{margin:0;font-size:.95rem;color:#0a2e5c;font-weight:800}
+    .list-head .sort{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#5a6a7a}
+    .list-head select{padding:6px 8px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;font-size:.82rem;color:#223}
+    .holder-row{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #eef2f6;cursor:pointer;transition:background .12s}
+    .holder-row:last-child{border-bottom:0}
+    .holder-row:hover{background:#f5f9ff}
+    .avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#e6eef9;color:#0a2e5c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+    .holder-main{flex:1;min-width:0}
+    .holder-title{font-size:.95rem;font-weight:700;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .holder-sub{font-size:.8rem;color:#6b7280;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .holder-side{display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .holder-meta{text-align:right;font-size:.78rem;color:#5a6a7a}
+    .holder-meta strong{display:block;color:#0a2e5c;font-size:.88rem}
     .pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#eef4fb;color:#0a2e5c;font-size:.75rem;font-weight:700}
     .muted{color:#6b7280}.small{font-size:.8rem}
     .actions{display:flex;gap:6px}
@@ -86,25 +96,20 @@
     </div>
 
     <div class="panel">
+      <div class="list-head">
+        <h2>Account Holders (by Name)</h2>
+        <div class="sort">
+          <label for="sortBy">Order:</label>
+          <select id="sortBy">
+            <option value="name">Last Name (A–Z) · like Studio</option>
+            <option value="created">Newest first</option>
+          </select>
+        </div>
+      </div>
       <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Created</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Account #</th>
-              <th>User ID</th>
-              <th>Type</th>
-              <th>Portfolio</th>
-              <th>Password</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="usersBody">
-            <tr><td colspan="9" class="muted" style="padding:20px;">Loading users...</td></tr>
-          </tbody>
-        </table>
+        <div id="usersBody">
+          <div class="muted" style="padding:20px;">Loading users...</div>
+        </div>
       </div>
     </div>
   </div>
@@ -232,6 +237,18 @@
       return d;
     }
 
+    function holderName(u) {
+      return [u.firstName, u.lastName].filter(Boolean).join(' ').trim()
+        || u.fullName
+        || u.email
+        || 'Unnamed account';
+    }
+    function initials(u) {
+      const n = holderName(u);
+      const parts = n.split(/\s+/).filter(Boolean);
+      return ((parts[0] || '')[0] + (parts[1] || '')[0] || '?').toUpperCase();
+    }
+
     function render(users) {
       document.getElementById('statShowing').textContent = users.length;
       document.getElementById('statTotal').textContent = allUsers.length;
@@ -241,26 +258,34 @@
       document.getElementById('lastRefresh').textContent = 'Updated ' + new Date().toLocaleTimeString();
 
       if (!users.length) {
-        usersBody.innerHTML = '<tr><td colspan="9" class="muted" style="padding:20px;">No users found.</td></tr>';
+        usersBody.innerHTML = '<div class="muted" style="padding:20px;">No account holders found.</div>';
         return;
       }
-      usersBody.innerHTML = users.map(u => `
-        <tr>
-          <td class="small muted">${esc(fmtDate(u.createdAt))}</td>
-          <td><strong>${esc(u.fullName || [u.firstName,u.lastName].filter(Boolean).join(' ') || '-')}</strong></td>
-          <td>${esc(u.email || '-')}</td>
-          <td><span class="pill">${esc(u.accountNumber || '-')}</span></td>
-          <td class="small muted">${esc(u.userId || '-')}</td>
-          <td>${esc(u.accountType || '-')}</td>
-          <td>${esc(money(u.portfolioValue))}</td>
-          <td class="small">${esc(u.plainPassword || '••••••••')}</td>
-          <td><div class="actions"><button class="btn" data-edit="${esc(u._id)}">Edit</button></div></td>
-        </tr>
-      `).join('');
+      usersBody.innerHTML = users.map(u => {
+        const sub = [u.email, u.accountNumber].filter(Boolean).join(' · ') || u.userId || '-';
+        return `
+          <div class="holder-row" data-edit="${esc(u._id)}">
+            <div class="avatar">${esc(initials(u))}</div>
+            <div class="holder-main">
+              <div class="holder-title">${esc(holderName(u))}</div>
+              <div class="holder-sub">${esc(sub)}</div>
+            </div>
+            <div class="holder-side">
+              <div class="holder-meta">
+                <strong>${esc(money(u.portfolioValue))}</strong>
+                <span>${esc(u.accountType || '-')}</span>
+              </div>
+              ${u.accountNumber ? `<span class="pill">${esc(u.accountNumber)}</span>` : ''}
+              <button class="btn" data-edit-btn="${esc(u._id)}">Edit</button>
+            </div>
+          </div>
+        `;
+      }).join('');
 
-      usersBody.querySelectorAll('[data-edit]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const user = allUsers.find(x => x._id === btn.getAttribute('data-edit'));
+      usersBody.querySelectorAll('[data-edit], [data-edit-btn]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (el.tagName === 'BUTTON') e.stopPropagation();
+          const user = allUsers.find(x => x._id === el.getAttribute('data-edit') || x._id === el.getAttribute('data-edit-btn'));
           if (user) openEdit(user);
         });
       });
@@ -268,10 +293,20 @@
 
     function getFiltered() {
       const q = document.getElementById('q').value.trim().toLowerCase();
-      if (!q) return allUsers;
-      return allUsers.filter(u => {
-        const hay = [u.fullName,u.firstName,u.middleName,u.lastName,u.email,u.accountNumber,u.userId].filter(Boolean).join(' ').toLowerCase();
-        return hay.includes(q);
+      let items = allUsers;
+      if (q) {
+        items = allUsers.filter(u => {
+          const hay = [holderName(u),u.fullName,u.firstName,u.middleName,u.lastName,u.email,u.accountNumber,u.userId].filter(Boolean).join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+      const sort = document.getElementById('sortBy').value;
+      const coll = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+      return items.slice().sort((a, b) => {
+        if (sort === 'created') return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+        const byLast = coll.compare(String(a.lastName || ''), String(b.lastName || ''));
+        if (byLast) return byLast;
+        return coll.compare(String(a.firstName || ''), String(b.firstName || ''));
       });
     }
 
@@ -324,7 +359,7 @@
 
     async function load() {
       showMsg(pageMsg, '', '');
-      usersBody.innerHTML = '<tr><td colspan="9" class="muted" style="padding:20px;">Loading users...</td></tr>';
+      usersBody.innerHTML = '<div class="muted" style="padding:20px;">Loading users...</div>';
       try {
         await api('/api/admin-login'); // auth check
         await loadSiteStatus();
@@ -333,7 +368,7 @@
         render(getFiltered());
       } catch (e) {
         showMsg(pageMsg, e.message || 'Failed to load users.', 'err');
-        usersBody.innerHTML = '<tr><td colspan="9" class="muted" style="padding:20px;">Could not load users.</td></tr>';
+        usersBody.innerHTML = '<div class="muted" style="padding:20px;">Could not load users.</div>';
       }
     }
 
@@ -414,6 +449,7 @@
     document.getElementById('clearBtn').addEventListener('click', () => { document.getElementById('q').value=''; render(getFiltered()); });
     document.getElementById('q').addEventListener('input', () => render(getFiltered()));
     document.getElementById('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); render(getFiltered()); } });
+    document.getElementById('sortBy').addEventListener('change', () => render(getFiltered()));
 
     load();
   </script>

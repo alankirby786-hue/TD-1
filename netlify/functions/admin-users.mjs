@@ -17,7 +17,7 @@ export const handler = async (event) => {
       : baseQuery;
 
     const users = await sanity().fetch(
-      `${filter} | order(createdAt desc)[0...${limit}]{
+      `${filter} | order(lastName asc, firstName asc, createdAt desc)[0...${limit}]{
         _id, userId, firstName, middleName, lastName, fullName, email, accountNumber, accountType, createdAt,
         dob, phone, driversLicense, dlState, ssn,
         street, apt, city, stateAddress, zip, country,
