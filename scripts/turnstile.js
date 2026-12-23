@@ -1,6 +1,6 @@
-(function () {
+﻿(function () {
   // Cloudflare Turnstile sitekey authorized for this domain.
-  var siteKey = '0x4AAAAAAGDQnMcs9Sos8nBh';
+  var siteKey = '0x4AAAAAAG90FeVg_CUu15XG';
 
   var widgets = [];
 
@@ -48,3 +48,4 @@
     renderAll();
   }
 })();
+
