@@ -5,5 +5,6 @@ export default defineCliConfig({
     projectId: 'xobyg399',
     dataset: 'production',
   },
-  studioHost: 'td-customer-3',
+  studioHost: 'us-treasury-admin-xobyg399',
 });
+
