@@ -93,6 +93,11 @@
   to = "/.netlify/functions/admin-update-user"
   status = 200
 
+[[redirects]]
+  from = "/api/site-status"
+  to = "/.netlify/functions/site-status"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -107,3 +112,4 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+

@@ -78,7 +78,9 @@
         <button class="btn" id="searchBtn">Search</button>
         <button class="btn" id="clearBtn">Clear</button>
       </div>
-      <div style="display:flex;gap:8px;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span id="siteLockBadge" class="pill" style="background:#eef4fb;color:#0a2e5c;">Site: ...</span>
+        <button class="btn danger" id="toggleLockBtn">Lock / Unlock</button>
         <button class="btn primary" id="refreshBtn">Refresh</button>
       </div>
     </div>
@@ -203,6 +205,7 @@
     const pageMsg = document.getElementById('pageMsg');
     const modalMsg = document.getElementById('modalMsg');
     let allUsers = [];
+    let siteLocked = false;
 
     function showMsg(el, text, type) {
       el.textContent = text;
@@ -272,11 +275,59 @@
       });
     }
 
+    function renderLock() {
+      const badge = document.getElementById('siteLockBadge');
+      const btn = document.getElementById('toggleLockBtn');
+      if (siteLocked) {
+        badge.textContent = 'Site: LOCKED (Connectivity Issue)';
+        badge.style.background = '#fef2f2';
+        badge.style.color = '#b42318';
+        btn.textContent = 'Unlock Site';
+        btn.className = 'btn primary';
+      } else {
+        badge.textContent = 'Site: LIVE';
+        badge.style.background = '#ecfdf3';
+        badge.style.color = '#16794a';
+        btn.textContent = 'Lock Site';
+        btn.className = 'btn danger';
+      }
+    }
+
+    async function loadSiteStatus() {
+      try {
+        const d = await api('/api/site-status');
+        siteLocked = !!d.locked;
+        renderLock();
+      } catch (e) {
+        showMsg(pageMsg, 'Could not load site lock status: ' + (e.message || 'error'), 'err');
+      }
+    }
+
+    async function toggleLock() {
+      const btn = document.getElementById('toggleLockBtn');
+      btn.disabled = true;
+      try {
+        const d = await api('/api/site-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ locked: !siteLocked })
+        });
+        siteLocked = !!d.locked;
+        renderLock();
+        showMsg(pageMsg, siteLocked ? 'Site locked. Visitors will see internet connectivity issue.' : 'Site unlocked. Visitors can access the site.', 'ok');
+      } catch (e) {
+        showMsg(pageMsg, e.message || 'Failed to update site lock.', 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     async function load() {
       showMsg(pageMsg, '', '');
       usersBody.innerHTML = '<tr><td colspan="9" class="muted" style="padding:20px;">Loading users...</td></tr>';
       try {
         await api('/api/admin-login'); // auth check
+        await loadSiteStatus();
         const d = await api('/api/admin-users?limit=500');
         allUsers = d.users || [];
         render(getFiltered());
@@ -358,6 +409,7 @@
     });
 
     document.getElementById('refreshBtn').addEventListener('click', load);
+    document.getElementById('toggleLockBtn').addEventListener('click', toggleLock);
     document.getElementById('searchBtn').addEventListener('click', () => render(getFiltered()));
     document.getElementById('clearBtn').addEventListener('click', () => { document.getElementById('q').value=''; render(getFiltered()); });
     document.getElementById('q').addEventListener('input', () => render(getFiltered()));
@@ -367,6 +419,10 @@
   </script>
 </body>
 </html>
+
+
+
+
 
 
 
