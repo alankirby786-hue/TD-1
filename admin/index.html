@@ -1,0 +1,77 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login | TreasuryDirect</title>
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#f4f6f9;color:#1a1a2e;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{background:#fff;border:1px solid #e5e9f0;border-radius:14px;box-shadow:0 8px 24px rgba(10,46,92,.08);width:100%;max-width:420px;padding:28px}
+    h1{margin:0 0 6px;font-size:1.5rem;color:#0a2e5c}.sub{margin:0 0 20px;color:#5a6a7a;font-size:.95rem}
+    label{display:block;font-weight:600;font-size:.9rem;margin:0 0 6px;color:#223}
+    input{width:100%;padding:12px 14px;border:1px solid #cfd8e3;border-radius:8px;font-size:1rem;margin-bottom:14px}
+    input:focus{outline:none;border-color:#0a2e5c;box-shadow:0 0 0 3px rgba(10,46,92,.08)}
+    button{width:100%;padding:12px 16px;border:0;border-radius:8px;background:#0a2e5c;color:#fff;font-size:1rem;font-weight:700;cursor:pointer}
+    button:hover{background:#083055}button:disabled{opacity:.7;cursor:not-allowed}
+    .msg{margin-top:12px;font-size:.92rem;min-height:1.2em}.err{color:#b42318}.ok{color:#16794a}
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}.brand img{height:34px}
+    .note{margin-top:16px;font-size:.8rem;color:#6b7280;line-height:1.5}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand"><img src="/images/logo-treasurydirect-color.svg" alt="TreasuryDirect" onerror="this.style.display='none'"></div>
+    <h1>Admin Dashboard</h1>
+    <p class="sub">Sign in to manage registered accounts.</p>
+    <form id="loginForm">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button id="btn" type="submit">Sign in</button>
+      <div id="msg" class="msg" aria-live="polite"></div>
+    </form>
+    <p class="note">Authorized access only. Session is secured with an HttpOnly cookie.</p>
+  </div>
+  <script>
+    const form = document.getElementById('loginForm');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('btn');
+    async function check() {
+      try {
+        const r = await fetch('/api/admin-login', { credentials: 'same-origin' });
+        const d = await r.json();
+        if (d.authenticated) location.href = '/admin/dashboard.html';
+      } catch (_) {}
+    }
+    check();
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = ''; msg.className = 'msg'; btn.disabled = true; btn.textContent = 'Signing in...';
+      try {
+        const r = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ username: form.username.value.trim(), password: form.password.value })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.success) {
+          msg.textContent = d.error || 'Login failed.';
+          msg.className = 'msg err';
+        } else {
+          msg.textContent = 'Success. Redirecting...';
+          msg.className = 'msg ok';
+          location.href = d.redirect || '/admin/dashboard.html';
+        }
+      } catch (err) {
+        msg.textContent = 'Network error. Please try again.';
+        msg.className = 'msg err';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-[[redirects]]
+﻿[[redirects]]
   from = "/RS/UN-Display.do"
   to = "/log-in/index.html"
   status = 200
@@ -14,8 +14,12 @@
   to = "/dashboard/"
   status = 303
 
+[build]
+  publish = "."
+
 [functions]
   directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 [[redirects]]
   from = "/RS/UN-AccountCreate.do"
@@ -35,6 +39,16 @@
 [[redirects]]
   from = "/open-account"
   to = "/open-account/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/"
+  to = "/admin/index.html"
   status = 200
 
 # ---- Auth API (serverless functions) ----
@@ -63,3 +77,33 @@
   from = "/api/logout"
   to = "/.netlify/functions/logout"
   status = 200
+
+[[redirects]]
+  from = "/api/admin-login"
+  to = "/.netlify/functions/admin-login"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-users"
+  to = "/.netlify/functions/admin-users"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-update-user"
+  to = "/.netlify/functions/admin-update-user"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

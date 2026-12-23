@@ -1,0 +1,372 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | TreasuryDirect</title>
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#f4f6f9;color:#1a1a2e}
+    .top{background:#0a2e5c;color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:10}
+    .top h1{margin:0;font-size:1.1rem;font-weight:700}.top .meta{font-size:.85rem;opacity:.9}
+    .top a{color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:8px 12px;border-radius:8px;font-size:.85rem}
+    .wrap{max-width:1400px;margin:0 auto;padding:20px}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+    .card{background:#fff;border:1px solid #e5e9f0;border-radius:12px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+    .card .k{font-size:.8rem;color:#5a6a7a;margin-bottom:6px}.card .v{font-size:1.6rem;font-weight:800;color:#0a2e5c}
+    .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+    .search{display:flex;gap:8px;align-items:center;flex:1;min-width:260px}
+    .search input{flex:1;padding:10px 12px;border:1px solid #cfd8e3;border-radius:8px;font-size:.95rem}
+    .btn{padding:10px 14px;border:1px solid #cfd8e3;background:#fff;border-radius:8px;cursor:pointer;font-weight:600;color:#223}
+    .btn.primary{background:#0a2e5c;color:#fff;border-color:#0a2e5c}
+    .btn.danger{background:#fff;color:#b42318;border-color:#f0caca}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .panel{background:#fff;border:1px solid #e5e9f0;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:1000px}
+    th,td{padding:10px 12px;border-bottom:1px solid #eef2f6;text-align:left;font-size:.88rem;vertical-align:top}
+    th{background:#f8fafc;color:#34465a;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}
+    tr:hover td{background:#fafcff}
+    .pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#eef4fb;color:#0a2e5c;font-size:.75rem;font-weight:700}
+    .muted{color:#6b7280}.small{font-size:.8rem}
+    .actions{display:flex;gap:6px}
+    .msg{margin:10px 0;padding:10px 12px;border-radius:8px;font-size:.9rem;display:none}
+    .msg.err{display:block;background:#fef2f2;color:#b42318;border:1px solid #fecaca}
+    .msg.ok{display:block;background:#ecfdf3;color:#16794a;border:1px solid #bbf7d0}
+    /* modal */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;padding:20px;overflow:auto}
+    .overlay.show{display:flex;align-items:flex-start;justify-content:center}
+    .modal{background:#fff;width:100%;max-width:980px;border-radius:14px;border:1px solid #e5e9f0;box-shadow:0 20px 60px rgba(0,0,0,.2);margin:20px auto}
+    .modal-h{padding:16px 20px;border-bottom:1px solid #eef2f6;display:flex;justify-content:space-between;gap:10px;align-items:center;position:sticky;top:0;background:#fff;border-radius:14px 14px 0 0}
+    .modal-h h2{margin:0;font-size:1.1rem;color:#0a2e5c}
+    .modal-b{padding:18px 20px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .field label{display:block;font-size:.78rem;font-weight:700;color:#44556a;margin-bottom:5px}
+    .field input,.field textarea{width:100%;padding:9px 10px;border:1px solid #cfd8e3;border-radius:8px;font-size:.9rem;font-family:inherit}
+    .field textarea{min-height:70px;resize:vertical}
+    .field.full{grid-column:1/-1}
+    .section-title{grid-column:1/-1;margin:8px 0 2px;font-size:.85rem;font-weight:800;color:#0a2e5c;border-top:1px solid #eef2f6;padding-top:14px}
+    .modal-f{padding:14px 20px;border-top:1px solid #eef2f6;display:flex;justify-content:flex-end;gap:10px;background:#fafbfd;border-radius:0 0 14px 14px}
+    @media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:600px){.cards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>TreasuryDirect Admin Dashboard</h1>
+      <div class="meta">Signed in as <strong id="adminName">admin</strong> · <span id="lastRefresh">-</span></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a href="/" target="_blank">View Site</a>
+      <a href="/api/admin-login?action=logout" id="logoutLink">Logout</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="pageMsg" class="msg"></div>
+    <div class="cards">
+      <div class="card"><div class="k">Total Registered Users</div><div class="v" id="statTotal">0</div></div>
+      <div class="card"><div class="k">With Email</div><div class="v" id="statEmail">0</div></div>
+      <div class="card"><div class="k">Total Portfolio Value (sum)</div><div class="v" id="statPortfolio">$0</div></div>
+      <div class="card"><div class="k">Showing</div><div class="v" id="statShowing">0</div></div>
+    </div>
+
+    <div class="bar">
+      <div class="search">
+        <input id="q" type="search" placeholder="Search by name, email, account number, user ID..." />
+        <button class="btn" id="searchBtn">Search</button>
+        <button class="btn" id="clearBtn">Clear</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary" id="refreshBtn">Refresh</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Created</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Account #</th>
+              <th>User ID</th>
+              <th>Type</th>
+              <th>Portfolio</th>
+              <th>Password</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="9" class="muted" style="padding:20px;">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="editOverlay">
+    <div class="modal">
+      <div class="modal-h">
+        <h2 id="modalTitle">Edit User</h2>
+        <button class="btn" id="closeModal">Close</button>
+      </div>
+      <div class="modal-b">
+        <div id="modalMsg" class="msg"></div>
+        <form id="editForm">
+          <input type="hidden" id="edit_id">
+          <div class="grid">
+            <div class="section-title" style="border-top:0;padding-top:0;margin-top:0;">Identity</div>
+            <div class="field"><label>First Name</label><input id="edit_firstName"></div>
+            <div class="field"><label>Middle Name</label><input id="edit_middleName"></div>
+            <div class="field"><label>Last Name</label><input id="edit_lastName"></div>
+            <div class="field"><label>Full Name</label><input id="edit_fullName"></div>
+            <div class="field"><label>Email</label><input id="edit_email" type="email"></div>
+            <div class="field"><label>Account Type</label><input id="edit_accountType"></div>
+            <div class="field"><label>Account Number (read-only)</label><input id="edit_accountNumber" disabled></div>
+            <div class="field"><label>User ID (read-only)</label><input id="edit_userId" disabled></div>
+            <div class="field"><label>Created At (read-only)</label><input id="edit_createdAt" disabled></div>
+
+            <div class="section-title">Personal</div>
+            <div class="field"><label>DOB</label><input id="edit_dob"></div>
+            <div class="field"><label>Phone</label><input id="edit_phone"></div>
+            <div class="field"><label>Driver's License / ID</label><input id="edit_driversLicense"></div>
+            <div class="field"><label>DL State</label><input id="edit_dlState"></div>
+            <div class="field"><label>SSN / Tax ID</label><input id="edit_ssn"></div>
+            <div class="field"><label>Password (stored)</label><input id="edit_plainPassword" disabled></div>
+
+            <div class="section-title">Address</div>
+            <div class="field"><label>Street</label><input id="edit_street"></div>
+            <div class="field"><label>Apt / Suite</label><input id="edit_apt"></div>
+            <div class="field"><label>City</label><input id="edit_city"></div>
+            <div class="field"><label>State</label><input id="edit_stateAddress"></div>
+            <div class="field"><label>ZIP</label><input id="edit_zip"></div>
+            <div class="field"><label>Country</label><input id="edit_country"></div>
+
+            <div class="section-title">Bank</div>
+            <div class="field"><label>Bank Name</label><input id="edit_bankName"></div>
+            <div class="field"><label>Bank Account Type</label><input id="edit_bankAcctType"></div>
+            <div class="field"><label>Routing Number</label><input id="edit_routingNumber"></div>
+            <div class="field"><label>Bank Account Number</label><input id="edit_bankAccountNumber"></div>
+
+            <div class="section-title">Dashboard Values</div>
+            <div class="field"><label>Portfolio Value (number)</label><input id="edit_portfolioValue" type="number" step="any"></div>
+            <div class="field"><label>Interest Earned YTD (number)</label><input id="edit_interestEarnedYTD" type="number" step="any"></div>
+            <div class="field"><label>Pending Orders (number)</label><input id="edit_pendingOrders" type="number" step="any"></div>
+            <div class="field"><label>EE Bond Rate</label><input id="edit_eeBondRate"></div>
+            <div class="field"><label>I Bond Rate</label><input id="edit_iBondRate"></div>
+            <div class="field"><label>Portfolio Yield</label><input id="edit_portfolioYield"></div>
+            <div class="field"><label>Interest This Year (number)</label><input id="edit_interestThisYear" type="number" step="any"></div>
+
+            <div class="section-title">Security Q&A</div>
+            <div class="field"><label>Security Image</label><input id="edit_secImage"></div>
+            <div class="field"><label>Image Caption</label><input id="edit_imageCaption"></div>
+            <div class="field"><label>Password Reminder</label><input id="edit_passwordReminder"></div>
+            <div class="field"><label>Security Q1</label><input id="edit_secQ1"></div>
+            <div class="field"><label>Answer 1</label><input id="edit_secA1"></div>
+            <div class="field"><label>Security Q2</label><input id="edit_secQ2"></div>
+            <div class="field"><label>Answer 2</label><input id="edit_secA2"></div>
+            <div class="field"><label>Security Q3</label><input id="edit_secQ3"></div>
+            <div class="field"><label>Answer 3</label><input id="edit_secA3"></div>
+
+            <div class="section-title">Dashboard Content / Labels (JSON)</div>
+            <div class="field full"><label>dashboardContent (object)</label><textarea id="edit_dashboardContent" style="min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:12px;"></textarea></div>
+
+            <div class="section-title">Accounts (JSON Array)</div>
+            <div class="field full"><label>accounts</label><textarea id="edit_accounts" style="min-height:180px;font-family:ui-monospace,Consolas,monospace;font-size:12px;"></textarea></div>
+
+            <div class="section-title">Upcoming Events (JSON Array)</div>
+            <div class="field full"><label>upcomingEvents</label><textarea id="edit_upcomingEvents" style="min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:12px;"></textarea></div>
+
+            <div class="section-title">Quick Actions (JSON Array)</div>
+            <div class="field full"><label>quickActions</label><textarea id="edit_quickActions" style="min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:12px;"></textarea></div>
+
+            <div class="section-title">Account Notices (JSON Array)</div>
+            <div class="field full"><label>accountNotices</label><textarea id="edit_accountNotices" style="min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:12px;"></textarea></div>
+
+            <div class="section-title">Studio / Source</div>
+            <div class="field full"><p class="small muted" style="margin:0;">Sanity Project: <strong>xobyg399</strong> (dataset: production). Ye saare fields Studio schema ke mutabiq hain. Complex JSON fields ko yahan se bhi edit kar sakte ho; Save karne par Sanity me update ho jayega aur user dashboard par reflect hoga.</p></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-f">
+        <button class="btn" id="cancelEdit">Cancel</button>
+        <button class="btn primary" id="saveEdit">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const usersBody = document.getElementById('usersBody');
+    const pageMsg = document.getElementById('pageMsg');
+    const modalMsg = document.getElementById('modalMsg');
+    let allUsers = [];
+
+    function showMsg(el, text, type) {
+      el.textContent = text;
+      el.className = 'msg ' + (type || '');
+      el.style.display = text ? 'block' : 'none';
+    }
+    function money(n) {
+      const num = Number(n || 0);
+      return num.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function fmtDate(s) {
+      if (!s) return '-';
+      try { return new Date(s).toLocaleString(); } catch { return s; }
+    }
+
+    async function api(url, opts={}) {
+      const r = await fetch(url, { credentials: 'same-origin', ...opts });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { location.href = '/admin/'; throw new Error('Unauthorized'); }
+      if (!r.ok || d.success === false) throw new Error(d.error || 'Request failed');
+      return d;
+    }
+
+    function render(users) {
+      document.getElementById('statShowing').textContent = users.length;
+      document.getElementById('statTotal').textContent = allUsers.length;
+      document.getElementById('statEmail').textContent = allUsers.filter(u => u.email).length;
+      const totalPortfolio = allUsers.reduce((sum, u) => sum + Number(u.portfolioValue || 0), 0);
+      document.getElementById('statPortfolio').textContent = money(totalPortfolio);
+      document.getElementById('lastRefresh').textContent = 'Updated ' + new Date().toLocaleTimeString();
+
+      if (!users.length) {
+        usersBody.innerHTML = '<tr><td colspan="9" class="muted" style="padding:20px;">No users found.</td></tr>';
+        return;
+      }
+      usersBody.innerHTML = users.map(u => `
+        <tr>
+          <td class="small muted">${esc(fmtDate(u.createdAt))}</td>
+          <td><strong>${esc(u.fullName || [u.firstName,u.lastName].filter(Boolean).join(' ') || '-')}</strong></td>
+          <td>${esc(u.email || '-')}</td>
+          <td><span class="pill">${esc(u.accountNumber || '-')}</span></td>
+          <td class="small muted">${esc(u.userId || '-')}</td>
+          <td>${esc(u.accountType || '-')}</td>
+          <td>${esc(money(u.portfolioValue))}</td>
+          <td class="small">${esc(u.plainPassword || '••••••••')}</td>
+          <td><div class="actions"><button class="btn" data-edit="${esc(u._id)}">Edit</button></div></td>
+        </tr>
+      `).join('');
+
+      usersBody.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const user = allUsers.find(x => x._id === btn.getAttribute('data-edit'));
+          if (user) openEdit(user);
+        });
+      });
+    }
+
+    function getFiltered() {
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      if (!q) return allUsers;
+      return allUsers.filter(u => {
+        const hay = [u.fullName,u.firstName,u.middleName,u.lastName,u.email,u.accountNumber,u.userId].filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    async function load() {
+      showMsg(pageMsg, '', '');
+      usersBody.innerHTML = '<tr><td colspan="9" class="muted" style="padding:20px;">Loading users...</td></tr>';
+      try {
+        await api('/api/admin-login'); // auth check
+        const d = await api('/api/admin-users?limit=500');
+        allUsers = d.users || [];
+        render(getFiltered());
+      } catch (e) {
+        showMsg(pageMsg, e.message || 'Failed to load users.', 'err');
+        usersBody.innerHTML = '<tr><td colspan="9" class="muted" style="padding:20px;">Could not load users.</td></tr>';
+      }
+    }
+
+    const fields = ['firstName','middleName','lastName','fullName','email','accountType','accountNumber','userId','createdAt','dob','phone','driversLicense','dlState','ssn','plainPassword','street','apt','city','stateAddress','zip','country','bankName','bankAcctType','routingNumber','bankAccountNumber','portfolioValue','interestEarnedYTD','pendingOrders','eeBondRate','iBondRate','portfolioYield','interestThisYear','secImage','imageCaption','passwordReminder','secQ1','secA1','secQ2','secA2','secQ3','secA3'];
+    const jsonFields = ['dashboardContent','accounts','upcomingEvents','quickActions','accountNotices'];
+
+    function openEdit(user) {
+      showMsg(modalMsg, '', '');
+      document.getElementById('edit_id').value = user._id || '';
+      document.getElementById('modalTitle').textContent = 'Edit User: ' + (user.fullName || user.email || user._id);
+      for (const f of fields) {
+        const el = document.getElementById('edit_' + f);
+        if (!el) continue;
+        let v = user[f];
+        if (f === 'createdAt') v = fmtDate(v);
+        el.value = (v === null || v === undefined) ? '' : v;
+      }
+      for (const f of jsonFields) {
+        const el = document.getElementById('edit_' + f);
+        if (!el) continue;
+        const v = user[f];
+        el.value = v ? JSON.stringify(v, null, 2) : (f === 'dashboardContent' ? '{}' : '[]');
+      }
+      document.getElementById('editOverlay').classList.add('show');
+    }
+    function closeEdit() { document.getElementById('editOverlay').classList.remove('show'); }
+
+    document.getElementById('closeModal').addEventListener('click', closeEdit);
+    document.getElementById('cancelEdit').addEventListener('click', closeEdit);
+    document.getElementById('editOverlay').addEventListener('click', (e) => { if (e.target.id === 'editOverlay') closeEdit(); });
+
+    document.getElementById('saveEdit').addEventListener('click', async () => {
+      const id = document.getElementById('edit_id').value;
+      if (!id) return;
+      const payload = { _id: id };
+      const editable = ['firstName','middleName','lastName','fullName','email','accountType','dob','phone','driversLicense','dlState','ssn','street','apt','city','stateAddress','zip','country','bankName','bankAcctType','routingNumber','bankAccountNumber','eeBondRate','iBondRate','portfolioYield','secImage','imageCaption','passwordReminder','secQ1','secA1','secQ2','secA2','secQ3','secA3'];
+      for (const f of editable) {
+        const el = document.getElementById('edit_' + f);
+        if (el) payload[f] = el.value;
+      }
+      // numeric fields
+      for (const f of ['portfolioValue','interestEarnedYTD','pendingOrders','interestThisYear']) {
+        const el = document.getElementById('edit_' + f);
+        if (el && el.value !== '') payload[f] = Number(el.value);
+      }
+      // JSON fields
+      for (const f of ['dashboardContent','accounts','upcomingEvents','quickActions','accountNotices']) {
+        const el = document.getElementById('edit_' + f);
+        if (!el) continue;
+        const raw = el.value.trim();
+        if (!raw) continue;
+        try {
+          payload[f] = JSON.parse(raw);
+        } catch (err) {
+          showMsg(modalMsg, 'Invalid JSON in ' + f + ': ' + err.message, 'err');
+          return;
+        }
+      }
+      const btn = document.getElementById('saveEdit');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      showMsg(modalMsg, '', '');
+      try {
+        await api('/api/admin-update-user', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        showMsg(modalMsg, 'Saved successfully.', 'ok');
+        await load();
+        // keep modal open but refreshed values will show on next open; close for clarity
+        setTimeout(closeEdit, 600);
+      } catch (e) {
+        showMsg(modalMsg, e.message || 'Save failed.', 'err');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save Changes';
+      }
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', load);
+    document.getElementById('searchBtn').addEventListener('click', () => render(getFiltered()));
+    document.getElementById('clearBtn').addEventListener('click', () => { document.getElementById('q').value=''; render(getFiltered()); });
+    document.getElementById('q').addEventListener('input', () => render(getFiltered()));
+    document.getElementById('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); render(getFiltered()); } });
+
+    load();
+  </script>
+</body>
+</html>
+
+
+

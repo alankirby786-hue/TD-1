@@ -1,4 +1,4 @@
-import { clearCookie } from './_lib.mjs';
+﻿import { clearCookie } from './_lib.mjs';
 
 export const handler = async (event) => ({
   statusCode: 303,

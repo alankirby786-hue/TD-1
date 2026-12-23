@@ -1,14 +1,16 @@
-import { createClient } from '@sanity/client';
+﻿import { createClient } from '@sanity/client';
 import jwt from 'jsonwebtoken';
 import * as cookie from 'cookie';
 
 export const COOKIE_NAME = 'td_session';
+export const ADMIN_COOKIE_NAME = 'td_admin_session';
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
+const ADMIN_SESSION_MAX_AGE = 60 * 60 * 8;
 
 export function sanity() {
   return createClient({
     projectId: process.env.SANITY_PROJECT_ID,
-    dataset: process.env.SANITY_DATASET,
+    dataset: process.env.SANITY_DATASET || 'production',
     apiVersion: '2024-10-01',
     token: process.env.SANITY_API_TOKEN,
     useCdn: false,
@@ -16,11 +18,18 @@ export function sanity() {
 }
 
 function secret() {
-  return process.env.JWT_SECRET || 'dev-only-insecure-jwt-secret-change-me';
+  const s = process.env.JWT_SECRET;
+  if (s && s.length >= 16) return s;
+  // Fallback only for local/dev; production should always set JWT_SECRET.
+  return 'dev-only-insecure-jwt-secret-change-me-please';
 }
 
 export function signSession(payload) {
   return jwt.sign(payload, secret(), { expiresIn: '30d' });
+}
+
+export function signAdminSession(payload) {
+  return jwt.sign({ ...payload, role: 'admin' }, secret(), { expiresIn: '8h' });
 }
 
 export function getHeader(event, name) {
@@ -32,10 +41,14 @@ export function getHeader(event, name) {
   return '';
 }
 
-export function readSession(event) {
+function parseCookie(event) {
   const raw = getHeader(event, 'cookie');
-  if (!raw) return null;
-  const parsed = cookie.parse(raw);
+  if (!raw) return {};
+  try { return cookie.parse(raw); } catch { return {}; }
+}
+
+export function readSession(event) {
+  const parsed = parseCookie(event);
   const token = parsed[COOKIE_NAME];
   if (!token) return null;
   try {
@@ -45,9 +58,23 @@ export function readSession(event) {
   }
 }
 
+export function readAdminSession(event) {
+  const parsed = parseCookie(event);
+  const token = parsed[ADMIN_COOKIE_NAME];
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, secret());
+    if (payload?.role !== 'admin') return null;
+    return payload;
+  } catch (_) {
+    return null;
+  }
+}
+
 export function isSecure(event) {
   const proto = getHeader(event, 'x-forwarded-proto');
   if (proto) return proto.split(',')[0].trim() === 'https';
+  // Netlify always serves over https in prod; default to secure.
   return true;
 }
 
@@ -61,6 +88,16 @@ export function sessionCookie(token, event) {
   });
 }
 
+export function adminSessionCookie(token, event) {
+  return cookie.serialize(ADMIN_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: isSecure(event),
+    path: '/',
+    maxAge: ADMIN_SESSION_MAX_AGE,
+  });
+}
+
 export function clearCookie(event) {
   return cookie.serialize(COOKIE_NAME, '', {
     httpOnly: true,
@@ -71,10 +108,25 @@ export function clearCookie(event) {
   });
 }
 
+export function clearAdminCookie(event) {
+  return cookie.serialize(ADMIN_COOKIE_NAME, '', {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: isSecure(event),
+    path: '/',
+    maxAge: 0,
+  });
+}
+
 export function json(statusCode, body, headers = {}) {
   return {
     statusCode,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers },
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...headers,
+    },
     body: JSON.stringify(body),
   };
 }
@@ -96,7 +148,8 @@ export function randomUserId() {
 
 export async function verifyTurnstile(token) {
   const secretKey = process.env.TURNSTILE_SECRET;
-  if (!secretKey) return false;
+  // If no Turnstile secret is configured, don't block (site may not use it).
+  if (!secretKey) return true;
   if (!token) return false;
   try {
     const body = new URLSearchParams({ secret: secretKey, response: token });
@@ -108,4 +161,13 @@ export async function verifyTurnstile(token) {
   } catch (_) {
     return false;
   }
+}
+
+export function safeString(v, max = 500) {
+  return String(v ?? '').trim().slice(0, max);
+}
+
+export function requireMethod(event, method) {
+  if (event.httpMethod !== method) return fail('Method not allowed', 405);
+  return null;
 }
