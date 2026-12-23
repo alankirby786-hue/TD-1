@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Access Your Account — TreasuryDirect</title>
+  <link rel="stylesheet" type="text/css" href="/styles/style.css">
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #fff;
+      color: #111;
+      font-family: Verdana, Arial, Helvetica, sans-serif;
+      font-size: 12px;
+    }
+
+    a { color: #05e; }
+
+    .td-top {
+      position: relative;
+      min-height: 68px;
+      border-bottom: 3px solid #6c0;
+      background: #fff;
+    }
+
+    .td-logo {
+      display: block;
+      width: 260px;
+      height: auto;
+      margin: 10px 0 0 14px;
+    }
+
+    .help-link {
+      position: absolute;
+      top: 3px;
+      left: 786px;
+      background: #6c0;
+      color: #fff;
+      font-weight: bold;
+      padding: 3px 17px;
+      text-decoration: none;
+    }
+
+    .utility-nav {
+      position: absolute;
+      left: 414px;
+      top: 47px;
+      white-space: nowrap;
+    }
+
+    .utility-nav a {
+      margin-right: 16px;
+      font-size: 12px;
+    }
+
+    .mobile-menu {
+      display: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      position: absolute;
+    }
+
+    .mobile-menu span {
+      display: block;
+      background: #36c;
+      height: 5px;
+      margin-bottom: 9px;
+      width: 48px;
+    }
+
+    .blue-rule {
+      height: 22px;
+      background: #36c;
+      border-top: 3px solid #fff;
+    }
+
+    .content {
+      width: 838px;
+      padding: 18px 0 0 16px;
+    }
+
+    h1 {
+      color: #999;
+      font-size: 21px;
+      line-height: 1.2;
+      margin: 0 0 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #ccc;
+    }
+
+    h1 strong { color: #f60; }
+
+    .important {
+      width: 822px;
+      min-height: 172px;
+      border: 1px solid #999;
+      background: #eee;
+      color: #04f;
+      margin-bottom: 14px;
+      padding: 7px 12px 10px 40px;
+      position: relative;
+    }
+
+    .info-icon {
+      position: absolute;
+      left: 8px;
+      top: 7px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #36c;
+      color: #fff;
+      font-family: Georgia, serif;
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    .important-title {
+      color: #04f;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      font-weight: bold;
+      margin: 0 0 18px;
+    }
+
+    .important p {
+      color: #04f;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      line-height: 1.18;
+      margin: 0;
+    }
+
+    .form-wrap {
+      margin: 0 0 0 12px;
+    }
+
+    .prompt {
+      margin: 0 0 22px;
+    }
+
+    .account-row {
+      display: flex;
+      align-items: center;
+      margin-left: 106px;
+    }
+
+    .account-row label {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      font-weight: bold;
+      margin-right: 16px;
+    }
+
+    .fade {
+      height: 30px;
+      width: 14px;
+      margin-right: 15px;
+      background: linear-gradient(to right, #ddd, #fff);
+    }
+
+    .account-row input {
+      width: 175px;
+      height: 21px;
+      border: 1px solid #777;
+      padding: 2px 4px;
+    }
+
+    .format-note {
+      margin-left: 6px;
+    }
+
+    .forgot {
+      margin: 20px 0 42px 294px;
+    }
+
+    .submit-btn {
+      background: #36c;
+      border: 1px solid #ddd;
+      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 3px 7px;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid #ccc;
+      margin: 16px 0;
+      width: 822px;
+    }
+
+    .new-customer {
+      color: #555;
+      font-size: 13px;
+      margin: 0 0 22px 12px;
+    }
+
+    footer nav {
+      background: #0a2e5c;
+      color: #fff;
+    }
+    footer nav a,
+    footer nav a:hover,
+    footer nav a:focus {
+      color: #fff;
+    }
+    footer nav h3 {
+      color: #f47920;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        font-size: 16px;
+        overflow-x: hidden;
+      }
+
+      .td-top {
+        min-height: 126px;
+        border-bottom-width: 5px;
+      }
+
+      .td-logo {
+        width: 363px;
+        max-width: calc(100vw - 260px);
+        min-width: 280px;
+        margin: 31px 0 0 38px;
+      }
+
+      .help-link {
+        left: auto;
+        right: 145px;
+        top: 38px;
+        border-radius: 3px;
+        font-size: 24px;
+        padding: 9px 22px;
+      }
+
+      .utility-nav { display: none; }
+
+      .mobile-menu {
+        display: block;
+        right: 45px;
+        top: 40px;
+      }
+
+      .blue-rule {
+        height: 41px;
+        border-top: 0;
+        box-shadow: inset 0 4px 8px rgba(0, 0, 0, .18);
+      }
+
+      .content {
+        width: auto;
+        padding: 38px 26px 0;
+      }
+
+      h1 {
+        font-size: 32px;
+        letter-spacing: .01em;
+        margin-bottom: 36px;
+        padding-bottom: 22px;
+        white-space: nowrap;
+      }
+
+      .important {
+        width: 100%;
+        margin-bottom: 32px;
+        padding: 20px 28px 24px 40px;
+      }
+
+      .info-icon {
+        left: 15px;
+        top: 18px;
+        width: 34px;
+        height: 34px;
+        font-size: 33px;
+        line-height: 34px;
+      }
+
+      .important-title {
+        font-size: 28px;
+        margin-left: 20px;
+        margin-bottom: 34px;
+      }
+
+      .important p {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 23px;
+        line-height: 1.48;
+      }
+
+      .form-wrap {
+        margin: 0;
+      }
+
+      .prompt {
+        font-size: 24px;
+        margin-bottom: 28px;
+      }
+
+      .account-row {
+        display: block;
+        margin-left: 4px;
+      }
+
+      .account-row label {
+        display: block;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 24px;
+        margin: 0 0 20px;
+      }
+
+      .fade { display: none; }
+
+      .account-row input {
+        width: 79%;
+        height: 66px;
+        font-size: 24px;
+        padding: 8px 10px;
+      }
+
+      .format-note {
+        display: block;
+        font-size: 24px;
+        margin: 22px 0 0;
+      }
+
+      .forgot {
+        font-size: 24px;
+        margin: 32px 0 60px 4px;
+      }
+
+      .submit-btn {
+        font-size: 24px;
+        min-height: 54px;
+        margin-left: 4px;
+        padding: 8px 16px;
+      }
+
+      hr {
+        width: 100%;
+        margin: 34px 0 32px;
+      }
+
+      .new-customer {
+        font-size: 24px;
+        margin: 0 0 28px;
+      }
+
+      .footer {
+        width: auto;
+        margin: 0 26px 48px;
+        padding-top: 34px;
+        font-size: 22px;
+        line-height: 1.8;
+      }
+
+      .footer p {
+        font-size: 20px;
+        line-height: 1.5;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .td-logo {
+        width: 260px;
+        min-width: 0;
+        max-width: 58vw;
+        margin-left: 14px;
+      }
+
+      .help-link {
+        right: 78px;
+        font-size: 18px;
+        padding: 7px 14px;
+      }
+
+      .mobile-menu {
+        right: 18px;
+        top: 42px;
+      }
+
+      .mobile-menu span {
+        width: 36px;
+        height: 4px;
+        margin-bottom: 7px;
+      }
+
+      h1 {
+        font-size: 24px;
+        white-space: normal;
+      }
+
+      .important-title,
+      .important p,
+      .prompt,
+      .account-row label,
+      .format-note,
+      .forgot,
+      .new-customer {
+        font-size: 18px;
+      }
+
+      .account-row input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="td-top">
+    <img class="td-logo" src="/images/content/logo-td.svg" alt="TreasuryDirect">
+    <a class="help-link" href="/dashboard/help/">Help</a>
+    <button class="mobile-menu" type="button" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav class="utility-nav" aria-label="Utility navigation">
+      <a href="/">TreasuryDirect Home</a>
+      <a href="/">Fiscal Service Home</a>
+      <a href="/">Site Map</a>
+      <a href="/contact-us/">Contact Us</a>
+    </nav>
+  </header>
+
+  <div class="blue-rule"></div>
+
+  <main class="content">
+    <h1>Access Your Account &raquo; <strong>Email Address</strong></h1>
+
+    <section class="important" aria-label="Important message">
+      <span class="info-icon">i</span>
+      <div class="important-title">Important message:</div>
+      <p>WARNING WARNING WARNING<br>
+      You are accessing a U.S. Government information system (which includes computers, computer networks, and all devices and storage media attached to a Treasury network or to a computer on such network) that is provided for U.S. Government-authorized use only. By using this system, you understand and consent that there is no reasonable expectation of privacy regarding any communications or information transiting, stored on, or traveling to or from this system. The government routinely monitors and may, for any lawful government purpose, intercept, search, and seize any communication or information transiting, stored on, or traveling to or from this information system and such information may be disclosed or used for any lawful government purpose.</p>
+    </section>
+
+    <form id="loginForm" class="form-wrap" onsubmit="return handleLoginSubmit(event)">
+      <p class="prompt">Please enter your Email Address.</p>
+      <div id="errorMsg" style="display:none;color:#c0392b;font-weight:bold;margin-bottom:10px;padding:8px 12px;background:#fff4f4;border:1px solid #f5c6cb;border-radius:4px;"></div>
+      <div class="account-row">
+        <label for="loginEmail">Email:</label>
+        <span class="fade" aria-hidden="true"></span>
+        <input id="loginEmail" type="email" autocomplete="email" required>
+      </div>
+      <div class="account-row">
+        <label for="loginPassword">Password:</label>
+        <span class="fade" aria-hidden="true"></span>
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="turnstile-widget" data-size="flexible"></div>
+      <p><button class="submit-btn" type="submit">Submit</button></p>
+    </form>
+
+    <hr>
+
+    <p class="new-customer"><strong>New Customer?</strong> <a href="/open-account/">Open a new Account.</a></p>
+  </main>
+
+<footer>
+  <nav>
+    <div class="container-xxl hide-print">
+      <div class="wrapper py-5">
+        <div class="row mb-4 text-md-center">
+          <div class="col-12">
+            <a href="/"><img src="/images/logo-treasurydirect-color.svg" alt="TreasuryDirect Home"></a>
+            <form id="search-form-page-footer" action="https://search.usa.gov/search" accept-charset="UTF-8" method="get" class="py-2 mx-md-auto">
+              <div class="input-group">
+                <input type="text" name="query" id="query-page-footer" autocomplete="off" class="form-control" placeholder="Search&hellip;" aria-label="Search TreasuryDirect" aria-describedby="button-site-search-footer-submit">
+                <input name="utf8" type="hidden" value="&#x2713;">
+                <input type="hidden" name="affiliate" id="affiliate2" value="treasurydirect">
+                <div class="input-group-append">
+                  <button class="btn btn-td-green font-weight-bold" type="submit" id="button-site-search-footer-submit" aria-label="Submit">
+                    <span class="icon-search-solid-white"></span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12 col-md-4">
+            <h3>Connect With Us</h3>
+            <ul class="list-unstyled nav-text-large social-icons">
+              <li><a class="no-icon" target="_blank" rel="noopener noreferrer nofollow" href="https://twitter.com/treasurydirect/"><span class="icon-twitter mr-2"></span>X (formerly Twitter)</a></li>
+              <li><a class="no-icon" target="_blank" rel="noopener noreferrer nofollow" href="https://www.facebook.com/fiscalservice/"><span class="icon-facebook mr-2"></span>Facebook</a></li>
+              <li><a class="no-icon" target="_blank" rel="noopener noreferrer nofollow" href="https://www.youtube.com/TreasuryDirect/"><span class="icon-youtube mr-2"></span>YouTube</a></li>
+              <li><a class="no-icon" target="_blank" rel="noopener noreferrer nofollow" href="/rss/"><span class="icon-rss mr-2"></span>RSS Feeds</a></li>
+            </ul>
+          </div>
+          <div class="col-12 col-md-4">
+            <h3>Legal Information</h3>
+            <ul class="list-unstyled nav-text-small">
+              <li><a href="/legal-information/foia/">Freedom of Information Act</a></li>
+              <li><a href="/legal-information/privacy/">Privacy</a></li>
+              <li><a href="/legal-information/terms/">Terms & Conditions</a></li>
+              <li><a href="/legal-information/data-quality/">Data Quality</a></li>
+              <li><a href="/legal-information/developers/">For Web Developers</a></li>
+              <li><a href="/legal-information/accessibility/">Accessibility</a></li>
+            </ul>
+          </div>
+          <div class="col-12 col-md-4">
+            <h3>Related Sites</h3>
+            <ul class="list-unstyled nav-text-small">
+              <li><a target="_blank" rel="noopener noreferrer" href="https://www.treasury.gov">treasury.gov</a></li>
+              <li><a target="_blank" rel="noopener noreferrer" href="https://fiscaldata.treasury.gov">fiscaldata.treasury.gov</a></li>
+              <li><a target="_blank" rel="noopener noreferrer" href="https://www.usaspending.gov">USAspending.gov</a></li>
+              <li><a target="_blank" rel="noopener noreferrer" href="https://fiscal.treasury.gov">Bureau of the Fiscal Service</a></li>
+              <li><a target="_blank" rel="noopener noreferrer" href="https://www.usa.gov">USA.gov</a></li>
+              <li><a target="_blank" rel="noopener noreferrer" href="https://www.data.gov">Data.gov</a></li>
+              <li><a target="_blank" rel="noopener noreferrer" href="https://www.regulations.gov">Regulations.gov</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</footer>
+
+<script>
+  function showError(msg) {
+    document.getElementById("errorMsg").textContent = msg;
+    document.getElementById("errorMsg").style.display = "block";
+  }
+
+  function hideError() {
+    document.getElementById("errorMsg").style.display = "none";
+  }
+
+  // On page load, check auth status via API
+  document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/check-auth')
+      .then(r => r.json())
+      .then(data => {
+        if (data.authenticated && data.userId) {
+          // Auto-login: redirect to dashboard with user context
+          window.location.href = '/dashboard/';
+        }
+      })
+      .catch(() => {});
+  });
+
+  // Handle login form submit via fetch JSON
+  function handleLoginSubmit(event) {
+    event.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    if (!email || !password) {
+      showError('Email and password are required');
+      return false;
+    }
+    fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        password,
+        turnstileToken: (document.querySelector('input[name="cf-turnstile-response"]') || {}).value || ''
+      })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data && data.success) {
+        // Session cookie set by server; redirect to dashboard
+        window.location.href = data.redirect || '/dashboard/';
+      } else {
+        showError((data && data.error) || 'Invalid credentials');
+        if (typeof window.resetTurnstile === 'function') window.resetTurnstile();
+      }
+    })
+    .catch(err => {
+      console.error('Login error:', err);
+      showError('Could not connect to server. Please try again later.');
+      if (typeof window.resetTurnstile === 'function') window.resetTurnstile();
+    });
+    return false;
+  }
+</script>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="/scripts/turnstile.js?v=20261116"></script>
+
+</body>
+</html>

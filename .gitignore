@@ -1,0 +1,10 @@
+.vercel
+.netlify
+.playwright-mcp
+node_modules
+.env
+.env.*
+studio/node_modules
+studio/dist
+studio/.sanity
+publish
