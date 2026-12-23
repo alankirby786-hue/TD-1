@@ -21,6 +21,10 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+[[edge_functions]]
+  path = "/*"
+  function = "site-lock"
+
 [[redirects]]
   from = "/RS/UN-AccountCreate.do"
   to = "/open-account/index.html"
@@ -112,4 +116,5 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
 
