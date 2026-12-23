@@ -31,9 +31,9 @@ export const handler = async (event) => {
     else if (Array.isArray(v) || (v && typeof v === 'object')) patch[k] = v; // allow structured fields (accounts etc.)
   }
 
-  // keep fullName in sync if name parts provided
-  if ((data.firstName !== undefined || data.middleName !== undefined || data.lastName !== undefined) && !patch.fullName) {
-    // fetch current to compose accurately
+  // Keep fullName in sync whenever name parts are edited, so the user's
+  // dashboard (which prefers fullName) shows the updated name immediately.
+  if (data.firstName !== undefined || data.middleName !== undefined || data.lastName !== undefined) {
     const current = await sanity().fetch('*[_id == $id][0]{firstName,middleName,lastName}', { id });
     const first = data.firstName !== undefined ? safeString(data.firstName, 80) : (current?.firstName || '');
     const middle = data.middleName !== undefined ? safeString(data.middleName, 80) : (current?.middleName || '');

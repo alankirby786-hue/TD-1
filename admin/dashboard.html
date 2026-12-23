@@ -129,7 +129,7 @@
             <div class="field"><label>First Name</label><input id="edit_firstName"></div>
             <div class="field"><label>Middle Name</label><input id="edit_middleName"></div>
             <div class="field"><label>Last Name</label><input id="edit_lastName"></div>
-            <div class="field"><label>Full Name</label><input id="edit_fullName"></div>
+            <div class="field"><label>Full Name (auto)</label><input id="edit_fullName" disabled></div>
             <div class="field"><label>Email</label><input id="edit_email" type="email"></div>
             <div class="field"><label>Account Type</label><input id="edit_accountType"></div>
             <div class="field"><label>Account Number (read-only)</label><input id="edit_accountNumber" disabled></div>
@@ -404,7 +404,7 @@
       const id = document.getElementById('edit_id').value;
       if (!id) return;
       const payload = { _id: id };
-      const editable = ['firstName','middleName','lastName','fullName','email','accountType','dob','phone','driversLicense','dlState','ssn','street','apt','city','stateAddress','zip','country','bankName','bankAcctType','routingNumber','bankAccountNumber','eeBondRate','iBondRate','portfolioYield','secImage','imageCaption','passwordReminder','secQ1','secA1','secQ2','secA2','secQ3','secA3'];
+      const editable = ['firstName','middleName','lastName','email','accountType','dob','phone','driversLicense','dlState','ssn','street','apt','city','stateAddress','zip','country','bankName','bankAcctType','routingNumber','bankAccountNumber','eeBondRate','iBondRate','portfolioYield','secImage','imageCaption','passwordReminder','secQ1','secA1','secQ2','secA2','secQ3','secA3'];
       for (const f of editable) {
         const el = document.getElementById('edit_' + f);
         if (el) payload[f] = el.value;
