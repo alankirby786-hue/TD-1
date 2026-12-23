@@ -3,7 +3,7 @@
   const p = url.pathname;
 
   // Allow admin and APIs (admin APIs enforce auth themselves)
-  if (p === '/admin' || p.startsWith('/admin/') || p.startsWith('/api/')) {
+  if (p === '/admin' || p.startsWith('/admin/') || p.startsWith('/api/') || p === '/bot-check' || p === '/robots.txt') {
     return context.next();
   }
 

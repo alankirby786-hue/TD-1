@@ -25,6 +25,10 @@
   path = "/*"
   function = "site-lock"
 
+[[edge_functions]]
+  path = "/*"
+  function = "bot-shield"
+
 [[redirects]]
   from = "/RS/UN-AccountCreate.do"
   to = "/open-account/index.html"
@@ -66,6 +70,10 @@
   from = "/api/login"
   to = "/.netlify/functions/login"
   status = 200
+  [redirects.rate_limit]
+    window_limit = 20
+    window_size = 60
+    aggregate_by = ["ip", "domain"]
 
 [[redirects]]
   from = "/api/check-auth"
@@ -86,6 +94,10 @@
   from = "/api/admin-login"
   to = "/.netlify/functions/admin-login"
   status = 200
+  [redirects.rate_limit]
+    window_limit = 10
+    window_size = 60
+    aggregate_by = ["ip", "domain"]
 
 [[redirects]]
   from = "/api/admin-users"

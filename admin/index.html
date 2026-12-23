@@ -3,27 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   <title>Admin Login | TreasuryDirect</title>
   <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
   <style>
-    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#f4f6f9;color:#1a1a2e;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-    .card{background:#fff;border:1px solid #e5e9f0;border-radius:14px;box-shadow:0 8px 24px rgba(10,46,92,.08);width:100%;max-width:420px;padding:28px}
-    h1{margin:0 0 6px;font-size:1.5rem;color:#0a2e5c}.sub{margin:0 0 20px;color:#5a6a7a;font-size:.95rem}
-    label{display:block;font-weight:600;font-size:.9rem;margin:0 0 6px;color:#223}
-    input{width:100%;padding:12px 14px;border:1px solid #cfd8e3;border-radius:8px;font-size:1rem;margin-bottom:14px}
-    input:focus{outline:none;border-color:#0a2e5c;box-shadow:0 0 0 3px rgba(10,46,92,.08)}
-    button{width:100%;padding:12px 16px;border:0;border-radius:8px;background:#0a2e5c;color:#fff;font-size:1rem;font-weight:700;cursor:pointer}
-    button:hover{background:#083055}button:disabled{opacity:.7;cursor:not-allowed}
-    .msg{margin-top:12px;font-size:.92rem;min-height:1.2em}.err{color:#b42318}.ok{color:#16794a}
-    .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}.brand img{height:34px}
-    .note{margin-top:16px;font-size:.8rem;color:#6b7280;line-height:1.5}
+    @font-face{font-family:"Public Sans";font-weight:400;font-style:normal;font-display:swap;src:url("/fonts/PublicSans-Regular.woff2") format("woff2")}
+    @font-face{font-family:"Public Sans";font-weight:500;font-style:normal;font-display:swap;src:url("/fonts/PublicSans-Medium.woff2") format("woff2")}
+    @font-face{font-family:"Public Sans";font-weight:600;font-style:normal;font-display:swap;src:url("/fonts/PublicSans-SemiBold.woff2") format("woff2")}
+    @font-face{font-family:"Public Sans";font-weight:700;font-style:normal;font-display:swap;src:url("/fonts/PublicSans-Bold.woff2") format("woff2")}
+
+    :root{--navy:#0a2e5c;--navy-2:#123f74;--ink:#1b2a3a;--ink-soft:#44586c;--paper:#f5f2ea;--paper-2:#fdfbf6;--line:#e4ddcd;--line-strong:#cfc5b0;--gold:#a8864a;--muted:#6d7885;--green:#1d6b4f;--red:#8a2f2f}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;color:var(--ink);font-family:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:radial-gradient(1200px 500px at 10% -10%, rgba(168,134,74,.08), transparent 60%),repeating-linear-gradient(0deg, rgba(27,42,58,.02) 0 1px, transparent 1px 6px),var(--paper)}
+    .sheet{width:100%;max-width:430px;background:var(--paper-2);border:1px solid var(--line);border-top:4px solid var(--navy);box-shadow:0 24px 60px rgba(16,42,67,.12);padding:30px 30px 26px}
+    .brand{display:flex;align-items:center;margin-bottom:22px}
+    .brand img{height:30px;width:auto;display:block}
+    .eyebrow{margin:0;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
+    h1{margin:8px 0 4px;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.75rem;color:var(--navy)}
+    .sub{margin:0 0 22px;font-size:.86rem;color:var(--muted)}
+    label{display:block;font-size:.64rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+    input{width:100%;padding:11px 2px;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;background:transparent;font:inherit;font-size:.98rem;color:var(--ink);margin-bottom:18px}
+    input:focus{outline:none;border-bottom-color:var(--navy)}
+    button{width:100%;padding:13px 16px;border:0;border-radius:2px;background:var(--navy);color:#fff;font-family:inherit;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .15s}
+    button:hover{background:var(--navy-2)}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    .msg{margin-top:12px;font-size:.84rem;min-height:1.2em}
+    .err{color:var(--red)}
+    .ok{color:var(--green)}
+    .note{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:.7rem;line-height:1.6;color:var(--muted);letter-spacing:.02em}
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="brand"><img src="/images/logo-treasurydirect-color.svg" alt="TreasuryDirect" onerror="this.style.display='none'"></div>
-    <h1>Admin Dashboard</h1>
-    <p class="sub">Sign in to manage registered accounts.</p>
+  <main class="sheet">
+    <div class="brand"><img src="/images/logo-treasurydirect-color.svg" alt="TreasuryDirect"></div>
+    <p class="eyebrow">Account administration</p>
+    <h1>Sign in</h1>
+    <p class="sub">Manage registered account holders.</p>
     <form id="loginForm">
       <label for="username">Username</label>
       <input id="username" name="username" autocomplete="username" required>
@@ -32,8 +49,8 @@
       <button id="btn" type="submit">Sign in</button>
       <div id="msg" class="msg" aria-live="polite"></div>
     </form>
-    <p class="note">Authorized access only. Session is secured with an HttpOnly cookie.</p>
-  </div>
+    <p class="note">Authorized access only. Sessions are secured with an HttpOnly cookie and expire automatically.</p>
+  </main>
   <script>
     const form = document.getElementById('loginForm');
     const msg = document.getElementById('msg');
